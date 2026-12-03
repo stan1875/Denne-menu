@@ -1,23 +1,32 @@
 const RESTAURANTS = [
-  // TOP
-  { id: 'phillscorner', name: "Phill's Corner", url: 'https://www.phillscorner.cz/menu/', tier: 'top', type: 'webnode', phone: '+420731836988' },
-  { id: 'ctyrka',       name: 'Čtyrka',         url: 'https://www.ctyr-ka.cz',           tier: 'top', type: 'webnode', phone: '+420736644881' },
-  { id: 'vnitroblock',  name: 'Vnitroblock',     url: 'https://www.vnitroblock.cz/obedove-menu', tier: 'top', type: 'link', phone: '+420732373069' },
-  { id: 'mexicka',      name: 'Mexická',          url: 'https://www.mexickaholesovice.cz/menu/', tier: 'top', type: 'link', phone: '+420241952157' },
-  // OSTATNI
-  { id: 'kolkovna',    name: 'Kolkovna',      url: 'https://argentinska.kolkovna.cz/#poledni-menu',                          tier: 'ostatni', type: 'kolkovna', phone: '+420277008884' },
-  { id: 'podparou',    name: 'Pod Párou',     url: 'https://podparou.eu/denni-menu/',                                        tier: 'ostatni', type: 'podparou', phone: '+420771155446' },
-  { id: 'homekitchen', name: 'Home Kitchen',  url: 'https://home-kitchen.cz',                                               tier: 'ostatni', type: 'link',     phone: '+420605263812' },
-  { id: 'uholise',     name: 'U Holíše',      url: 'https://www.restauraceuholise.cz/denni-menu',                           tier: 'ostatni', type: 'link',     phone: '+420724100440' },
-  { id: 'osada',       name: 'Osada',         url: 'https://osada.choiceqr.com/section:odpoledni-nabidka/odpoledni-nabidka', tier: 'ostatni', type: 'link',    phone: '+420777509973' },
-  { id: 'puglia',      name: 'Puglia',        url: 'https://www.czechotel.com/puglia-menu/',                                tier: 'ostatni', type: 'link',     phone: '+420725067949' },
-  { id: 'marinemare',  name: 'Marinemare',    url: 'https://marinemare.cz/section:poke-do-14-00',                           tier: 'ostatni', type: 'link',     phone: '+420773654573' },
-  { id: 'polepsovna',  name: 'Polepšovna',    url: 'https://www.pivnicepolepsovna.cz/menu',                                 tier: 'ostatni', type: 'link',     phone: '+420777700208' },
-  { id: 'sko',         name: 'Sko',           url: 'https://sko.ambi.cz/menu',                                              tier: 'ostatni', type: 'link',     phone: '+420733744866' },
-  { id: 'ema',         name: 'EMA',           url: 'https://www.emaespressobar.cz/komunardu-praha-7',                       tier: 'ostatni', type: 'link',     phone: '+420739797767' },
-  { id: 'eatery',      name: 'The Eatery',    url: 'https://www.theeatery.cz/cz/#/',                                        tier: 'ostatni', type: 'link',     phone: '+420603945236' },
-  { id: 'futfack',     name: 'FutFack',       url: 'https://jankovcova.ftfck.cz/section:dishes-drinks/main',               tier: 'ostatni', type: 'link',     phone: '+420605493123' },
-  { id: 'pru58',       name: 'Pru58',         url: 'https://pru58.cz/obed/',                                                tier: 'ostatni', type: 'link',     phone: '+420606980612' },
+  // TOP — Praha 7
+  { id: 'phillscorner', name: "Phill's Corner", url: 'https://www.phillscorner.cz/menu/', city: 'praha7', tier: 'top', type: 'webnode', phone: '+420731836988' },
+  { id: 'ctyrka',       name: 'Čtyrka',         url: 'https://www.ctyr-ka.cz',           city: 'praha7', tier: 'top', type: 'webnode', phone: '+420736644881' },
+  { id: 'vnitroblock',  name: 'Vnitroblock',     url: 'https://www.vnitroblock.cz/obedove-menu', city: 'praha7', tier: 'top', type: 'link', phone: '+420732373069' },
+  { id: 'mexicka',      name: 'Mexická',          url: 'https://www.mexickaholesovice.cz/menu/', city: 'praha7', tier: 'top', type: 'link', phone: '+420241952157' },
+  // OSTATNI — Praha 7
+  { id: 'kolkovna',    name: 'Kolkovna',      url: 'https://argentinska.kolkovna.cz/#poledni-menu',                          city: 'praha7', tier: 'ostatni', type: 'kolkovna', phone: '+420277008884' },
+  { id: 'podparou',    name: 'Pod Párou',     url: 'https://podparou.eu/denni-menu/',                                        city: 'praha7', tier: 'ostatni', type: 'podparou', phone: '+420771155446' },
+  { id: 'homekitchen', name: 'Home Kitchen',  url: 'https://home-kitchen.cz',                                               city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420605263812' },
+  { id: 'uholise',     name: 'U Holíše',      url: 'https://www.restauraceuholise.cz/denni-menu',                           city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420724100440' },
+  { id: 'osada',       name: 'Osada',         url: 'https://osada.choiceqr.com/section:odpoledni-nabidka/odpoledni-nabidka', city: 'praha7', tier: 'ostatni', type: 'link',    phone: '+420777509973' },
+  { id: 'puglia',      name: 'Puglia',        url: 'https://www.czechotel.com/puglia-menu/',                                city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420725067949' },
+  { id: 'marinemare',  name: 'Marinemare',    url: 'https://www.instagram.com/marine.mare/',                                city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420773654573' },
+  { id: 'polepsovna',  name: 'Polepšovna',    url: 'https://www.pivnicepolepsovna.cz/menu',                                 city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420777700208' },
+  { id: 'sko',         name: 'Sko',           url: 'https://sko.ambi.cz/menu',                                              city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420733744866' },
+  { id: 'ema',         name: 'EMA',           url: 'https://www.emaespressobar.cz/komunardu-praha-7',                       city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420739797767' },
+  { id: 'eatery',      name: 'The Eatery',    url: 'https://www.theeatery.cz/cz/#/',                                        city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420603945236' },
+  { id: 'futfack',     name: 'FutFack',       url: 'https://jankovcova.ftfck.cz/section:dishes-drinks/main',               city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420605493123' },
+  { id: 'pru58',       name: 'Pru58',         url: 'https://pru58.cz/obed/',                                                city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420606980612' },
+  // TOP — Martin
+  { id: 'pasaz',        name: 'Pasáž',         url: 'https://pasazmt.sk/denne-menu/',              city: 'martin', tier: 'top',     type: 'link', phone: '+421917501501' },
+  { id: 'ceskahospoda', name: 'Česká hospoda', url: 'https://ceska-hospoda.sk/denne-menu/',        city: 'martin', tier: 'top',     type: 'link', phone: '+421917987500' },
+  // OSTATNI — Martin
+  { id: 'kesta',       name: 'Kesta',          url: 'https://www.kesta.sk',                        city: 'martin', tier: 'ostatni', type: 'link', phone: '' },
+  { id: 'ujakuba',     name: 'U Jakuba',       url: 'https://hostinecujakuba.sk/denne-menu/',      city: 'martin', tier: 'ostatni', type: 'link', phone: '+421918111010' },
+  { id: 'martinn',     name: 'MartINN',        url: 'https://www.penzionmartinn.sk/denne-menu/',   city: 'martin', tier: 'ostatni', type: 'link', phone: '+421917941500' },
+  { id: 'bistromex',   name: 'BistroMEX',      url: 'https://bistromex.sk/denne-menu/',            city: 'martin', tier: 'ostatni', type: 'link', phone: '+421907800701' },
+  { id: 'megusta',     name: 'meGusta',         url: 'https://megusta.sk/#denne-menu',              city: 'martin', tier: 'ostatni', type: 'link', phone: '' },
 ]
 
 function htmlToLines(html) {
