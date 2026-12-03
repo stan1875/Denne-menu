@@ -41,21 +41,18 @@
     header {
       background: #fff;
       border-bottom: 1px solid #e5e5ea;
-      padding: 14px 16px 12px;
+      padding: 14px 16px 0;
       position: sticky;
       top: 0;
       z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
-    .header-inner {
-      position: relative;
+    .header-top {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 100%;
+      position: relative;
+      padding-bottom: 10px;
     }
 
     .header-center { text-align: center; }
@@ -85,6 +82,31 @@
       padding: 4px 6px;
       line-height: 1;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    /* City tabs */
+    .city-tabs {
+      display: flex;
+      border-top: 1px solid #f2f2f7;
+    }
+
+    .city-tab {
+      flex: 1;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #8e8e93;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .city-tab.active {
+      color: #007aff;
+      border-bottom-color: #007aff;
     }
 
     main {
@@ -290,12 +312,16 @@
 <body>
 
 <header>
-  <div class="header-inner">
+  <div class="header-top">
     <div class="header-center">
       <h1>Denní menu</h1>
       <div class="date-line" id="date-label"></div>
     </div>
     <button class="refresh-btn" onclick="loadMenus()" title="Aktualizovat">↻</button>
+  </div>
+  <div class="city-tabs">
+    <button class="city-tab active" id="tab-praha7" onclick="switchCity('praha7')">Praha 7</button>
+    <button class="city-tab" id="tab-martin" onclick="switchCity('martin')">Martin</button>
   </div>
 </header>
 
@@ -318,8 +344,20 @@
 
   document.getElementById('date-label').textContent = formatDate()
 
-  // Lunch hours [open_minutes, close_minutes] — default 11:00–15:00
+  // Current city
+  let currentCity = 'praha7'
+  let cachedData  = null
+
+  function switchCity(city) {
+    currentCity = city
+    document.getElementById('tab-praha7').classList.toggle('active', city === 'praha7')
+    document.getElementById('tab-martin').classList.toggle('active', city === 'martin')
+    if (cachedData) renderAll(cachedData)
+  }
+
+  // Lunch hours [open_minutes, close_minutes]
   const LUNCH_HOURS = {
+    // Praha 7
     default:     [11*60,      22*60],
     marinemare:  [11*60,      14*60],
     osada:       [11*60,      14*60],
@@ -327,6 +365,11 @@
     polepsovna:  [14*60,      23*60],
     ema:         [8*60,       18*60],
     sko:         [11*60+30,   22*60],
+    // Martin
+    ceskahospoda: [10*60,     22*60],
+    ujakuba:      [10*60,     24*60],
+    martinn:      [7*60,      21*60],
+    bistromex:    [10*60,     14*60+30],
   }
 
   function isOpenNow(id) {
@@ -354,7 +397,7 @@
 
   // Only exact short category names are treated as headings
   const HEADING_SET = new Set([
-    'polévka','hlavní chod','hlavní jídlo','příloha','dezert','dezerty',
+    'polévka','hlavní chod','hlavní jídlo','pşíloha','dezert','dezerty',
     'nápoj','nápoje','salát','saláty','předkrm','předkrmy',
     'jídlo dne 1','jídlo dne 2','jídlo dne 3','jídlo dne 4',
   ])
@@ -388,9 +431,13 @@
     const dotClass = isOpenNow(r.id) ? 'open' : 'closed'
     const dot      = `<span class="status-dot ${dotClass}"></span>`
 
+    const callBtn = r.phone
+      ? `<a class="btn-call" href="tel:${r.phone}">${PHONE_SVG}Zavolat</a>`
+      : ''
+
     const actionsHtml = (stopProp) => `
       <div class="card-actions"${stopProp ? ' onclick="event.stopPropagation()"' : ''}>
-        <a class="btn-call" href="tel:${r.phone}">${PHONE_SVG}Zavolat</a>
+        ${callBtn}
         <a class="btn-open" href="${r.url}" target="_blank" rel="noopener">Otevřít ↗</a>
       </div>`
 
@@ -425,12 +472,13 @@
   }
 
   function renderAll(data) {
-    const top     = data.filter(r => r.tier === 'top')
-    const ostatni = data.filter(r => r.tier === 'ostatni')
+    const cityData = data.filter(r => r.city === currentCity)
+    const top      = cityData.filter(r => r.tier === 'top')
+    const ostatni  = cityData.filter(r => r.tier === 'ostatni')
 
-    let html = '<div class="tier-label">★ Top nabídka</div>'
+    let html = '<div class="tier-label">⭐ Top nabídka</div>'
     html += top.map(renderCard).join('')
-    html += '<div class="tier-label">☆ Ostatní</div>'
+    html += '<div class="tier-label">Ostatní</div>'
     html += ostatni.map(renderCard).join('')
     html += `<div class="last-updated">Naposledy načteno dnes v ${formatTime(new Date())}</div>`
 
@@ -442,6 +490,7 @@
     try {
       const res  = await fetch('/.netlify/functions/menus')
       const data = await res.json()
+      cachedData = data
       renderAll(data)
     } catch (e) {
       document.getElementById('main').innerHTML = '<div class="loading">Chyba při načítání. Zkuste to znovu.</div>'
