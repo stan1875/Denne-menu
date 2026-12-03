@@ -27,7 +27,6 @@ const RESTAURANTS = [
   { id: 'martinn',     name: 'MartINN',        url: 'https://www.penzionmartinn.sk/denne-menu/',   city: 'martin', tier: 'ostatni', type: 'link',         phone: '+421917941500' },
   { id: 'bistromex',   name: 'BistroMEX',      url: 'https://bistromex.sk/',                       city: 'martin', tier: 'ostatni', type: 'link',         phone: '+421907800701' },
   { id: 'megusta',     name: 'meGusta',         url: 'https://megusta.sk/#denne-menu',              city: 'martin', tier: 'ostatni', type: 'link',         phone: '' },
-  { id: 'laviebel',   name: 'La Vie Bel',      url: 'https://www.laviebel.sk/restauracja/la-vie-bel', city: 'martin', tier: 'ostatni', type: 'restaumatic', phone: '+421948789052' },
   { id: 'insomnia',   name: 'Insomnia',         url: 'https://www.obedujte.sk/prevadzka/insomnia-martin/', city: 'martin', tier: 'ostatni', type: 'link', phone: '+421914222600' },
   { id: 'hotelturiec', name: 'Hotel Turiec',   url: 'https://www.obedujte.sk/prevadzka/hotel-turiec/', city: 'martin', tier: 'ostatni', type: 'link',    phone: '+421434012077' },
 ]
@@ -47,6 +46,22 @@ function stripHtml(html) {
   return htmlToLines(html).replace(/\s{2,}/g, ' ')
 }
 
+// Merge standalone price lines ("195,-", "55,- / 65,-", "195 Kč") into the preceding dish line.
+// Drop standalone allergen-code lines ("5, 7", "1").
+function mergeOrphans(lines) {
+  const out = []
+  for (const l of lines) {
+    const isPrice = /^\s*\d[\d\s,.]*(?:,-|Kč|€)\s*(?:\/\s*\d[\d\s,.]*(?:,-|Kč|€)\s*)?\s*$/.test(l)
+    const isAllergen = /^\s*\d[\d,\s]*\s*$/.test(l) && l.trim().length <= 10
+    if (isPrice && out.length > 0) {
+      out[out.length - 1] += '  ' + l.trim()
+    } else if (!isAllergen) {
+      out.push(l)
+    }
+  }
+  return out
+}
+
 function extractWebnode(html) {
   const text = htmlToLines(html)
   const start = text.search(/Polévka|polévka/)
@@ -57,11 +72,11 @@ function extractWebnode(html) {
     const pos = text.indexOf(e, start + 60)
     if (pos > 0 && pos < end) end = pos
   }
-  return text.slice(start, end)
+  const filtered = text.slice(start, end)
     .split('\n')
     .map(l => l.trim())
     .filter(l => l.length > 2 && l.length < 220)
-    .slice(0, 12)
+  return mergeOrphans(filtered).slice(0, 12)
 }
 
 function extractPodParou(html) {
@@ -87,11 +102,11 @@ function extractKolkovna(html) {
     const pos = text.indexOf(e, start + 60)
     if (pos > 0 && pos < end) end = pos
   }
-  return text.slice(start, end)
+  const filtered = text.slice(start, end)
     .split('\n')
     .map(l => l.trim())
     .filter(l => l.length > 2 && l.length < 220)
-    .slice(0, 14)
+  return mergeOrphans(filtered).slice(0, 14)
 }
 
 // U Holíše — Joomla, daily menu. Allergen icon alt texts become separate lines (e.g. "1a Obiloviny...", "7 Mléko")
@@ -168,7 +183,7 @@ function extractIdylika(html) {
       // Skip standalone numbers (item numbers)
       if (/^\d+$/.test(l)) return false
       // Skip allergen lines
-      if (/^Alergìn\s+\d+$|^Alergény:\s*[\d,\s]+$/.test(l)) return false
+      if (/^Alergén\s+\d+$|^Alergény:\s*[\d,\s]+$/.test(l)) return false
       // Skip weight-only lines like "0,25 l" or "120/80/200 g"
       if (/^\d[\d,]*\s+l$|^\d+\/[\d/]+\s*g$/.test(l)) return false
       return true
@@ -181,7 +196,7 @@ function extractUjakuba(html) {
   const text = htmlToLines(html)
   const menuStart = text.search(/Denné menu/)
   if (menuStart === -1) return null
-  const enders = ['OBJEDNAŤ ONLINE', 'Objednávaj online', 'Rovzoz jedla', '© 20']
+  const enders = ['OBJEDNAŤ ONLINE', 'Objednávaj online', 'Rozvoz jedla', '© 20']
   let menuEnd = menuStart + 3000
   for (const e of enders) {
     const pos = text.indexOf(e, menuStart + 100)
@@ -211,32 +226,6 @@ function extractUjakuba(html) {
   return result.length > 0 ? result.slice(0, 12) : null
 }
 
-// La Vie Bel — Restaumatic platform; daily menu by Slovak day name
-// Section heading: "Obedové menu - Štvrtok"
-function extractRestaumatic(html) {
-  const text = htmlToLines(html)
-  const slovakDays = ['Nedeľa', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota']
-  const todayName = slovakDays[new Date().getDay()]
-  const marker = 'Obedové menu - ' + todayName
-  const start = text.indexOf(marker)
-  if (start === -1) return null
-  // End at the next "Obedové menu" section
-  const nextSection = text.indexOf('Obedové menu', start + marker.length + 10)
-  const end = nextSection > start ? nextSection : start + 2000
-  return text.slice(start, end)
-    .split('\n')
-    .map(l => l.trim())
-    .filter(l => {
-      if (l.length < 2 || l.length > 220) return false
-      // Skip allergen lines (digit + optional letter + space + uppercase), but keep prices with €
-      if (/^\d+[a-z]?\s+[A-ZÁČĎÉĚÍŇÓŘŠE�ÚŮÝŽ]/.test(l) && !l.includes('€')) return false
-      if (/^Alerg/.test(l)) return false
-      if (/^\d[\d,/]*\s*(g|l|kg|ml|ks)\s*$/.test(l)) return false
-      return true
-    })
-    .slice(0, 12)
-}
-
 async function fetchSite(url) {
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' },
@@ -247,7 +236,7 @@ async function fetchSite(url) {
 
 exports.handler = async function () {
   const scrapable = RESTAURANTS.filter(r =>
-    ['webnode', 'podparou', 'kolkovna', 'uholise', 'puglia', 'ujakuba', 'restaumatic'].includes(r.type)
+    ['webnode', 'podparou', 'kolkovna', 'uholise', 'puglia', 'ujakuba'].includes(r.type)
   )
 
   const scraped = await Promise.allSettled(
@@ -260,7 +249,6 @@ exports.handler = async function () {
       if (r.type === 'uholise')      menu = extractUholise(html)
       if (r.type === 'puglia')       menu = extractPuglia(html)
       if (r.type === 'ujakuba')      menu = extractUjakuba(html)
-      if (r.type === 'restaumatic')  menu = extractRestaumatic(html)
       return { id: r.id, menu }
     })
   )
