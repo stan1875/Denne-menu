@@ -19,14 +19,17 @@ const RESTAURANTS = [
   { id: 'futfack',     name: 'FutFack',       url: 'https://jankovcova.ftfck.cz/section:dishes-drinks/main',               city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420605493123' },
   { id: 'pru58',       name: 'Pru58',         url: 'https://pru58.cz/obed/',                                                city: 'praha7', tier: 'ostatni', type: 'link',     phone: '+420606980612' },
   // TOP — Martin
-  { id: 'pasaz',        name: 'Pasáž',         url: 'https://pasazmt.sk/denne-menu/',              city: 'martin', tier: 'top',     type: 'idylika', phone: '+421917501501' },
-  { id: 'ceskahospoda', name: 'Česká hospoda', url: 'https://ceska-hospoda.sk/denne-menu/',        city: 'martin', tier: 'top',     type: 'idylika', phone: '+421917987500' },
+  { id: 'pasaz',        name: 'Pasáž',         url: 'https://pasazmt.sk/denne-menu/',              city: 'martin', tier: 'top',     type: 'link',    phone: '+421917501501' },
+  { id: 'ceskahospoda', name: 'Česká hospoda', url: 'https://ceska-hospoda.sk/denne-menu/',        city: 'martin', tier: 'top',     type: 'link',    phone: '+421917987500' },
   { id: 'kesta',        name: 'Kesta',          url: 'https://www.kesta.sk',                        city: 'martin', tier: 'top',     type: 'link',    phone: '+421910544159' },
   // OSTATNI — Martin
-  { id: 'ujakuba',     name: 'U Jakuba',       url: 'https://hostinecujakuba.sk/denne-menu/',      city: 'martin', tier: 'ostatni', type: 'ujakuba', phone: '+421918111010' },
-  { id: 'martinn',     name: 'MartINN',        url: 'https://www.penzionmartinn.sk/denne-menu/',   city: 'martin', tier: 'ostatni', type: 'idylika', phone: '+421917941500' },
-  { id: 'bistromex',   name: 'BistroMEX',      url: 'https://bistromex.sk/denne-menu/',            city: 'martin', tier: 'ostatni', type: 'idylika', phone: '+421907800701' },
-  { id: 'megusta',     name: 'meGusta',         url: 'https://megusta.sk/#denne-menu',              city: 'martin', tier: 'ostatni', type: 'link',    phone: '' },
+  { id: 'ujakuba',     name: 'U Jakuba',       url: 'https://hostinecujakuba.sk/denne-menu/',      city: 'martin', tier: 'ostatni', type: 'ujakuba',      phone: '+421918111010' },
+  { id: 'martinn',     name: 'MartINN',        url: 'https://www.penzionmartinn.sk/denne-menu/',   city: 'martin', tier: 'ostatni', type: 'link',         phone: '+421917941500' },
+  { id: 'bistromex',   name: 'BistroMEX',      url: 'https://bistromex.sk/',                       city: 'martin', tier: 'ostatni', type: 'link',         phone: '+421907800701' },
+  { id: 'megusta',     name: 'meGusta',         url: 'https://megusta.sk/#denne-menu',              city: 'martin', tier: 'ostatni', type: 'link',         phone: '' },
+  { id: 'laviebel',   name: 'La Vie Bel',      url: 'https://www.laviebel.sk/restauracja/la-vie-bel', city: 'martin', tier: 'ostatni', type: 'restaumatic', phone: '+421948789052' },
+  { id: 'insomnia',   name: 'Insomnia',         url: 'https://www.obedujte.sk/prevadzka/insomnia-martin/', city: 'martin', tier: 'ostatni', type: 'link', phone: '+421914222600' },
+  { id: 'hotelturiec', name: 'Hotel Turiec',   url: 'https://www.obedujte.sk/prevadzka/hotel-turiec/', city: 'martin', tier: 'ostatni', type: 'link',    phone: '+421434012077' },
 ]
 
 function htmlToLines(html) {
@@ -57,7 +60,7 @@ function extractWebnode(html) {
   return text.slice(start, end)
     .split('\n')
     .map(l => l.trim())
-    .filter(l => l.length > 5 && l.length < 220)
+    .filter(l => l.length > 2 && l.length < 220)
     .slice(0, 12)
 }
 
@@ -87,11 +90,12 @@ function extractKolkovna(html) {
   return text.slice(start, end)
     .split('\n')
     .map(l => l.trim())
-    .filter(l => l.length > 5 && l.length < 220)
+    .filter(l => l.length > 2 && l.length < 220)
     .slice(0, 14)
 }
 
-// U Holíše — Joomla, daily menu with sections POLÉVKA / ZVÝHODNĚNÉ MENU / HLAVNÍ CHODY
+// U Holíše — Joomla, daily menu. Allergen icon alt texts become separate lines (e.g. "1a Obiloviny...", "7 Mléko")
+// — these must be filtered out; keep price lines like "49 Kč", "195 Kč"
 function extractUholise(html) {
   const text = htmlToLines(html)
   const start = text.search(/POLÉVKA|Polévka|polévka/)
@@ -105,8 +109,15 @@ function extractUholise(html) {
   return text.slice(start, end)
     .split('\n')
     .map(l => l.trim())
-    .filter(l => l.length > 5 && l.length < 220)
-    .slice(0, 14)
+    .filter(l => {
+      if (l.length < 2 || l.length > 220) return false
+      // Skip allergen lines: start with digit(s) + optional lowercase letter + space (but keep "49 Kč" prices)
+      if (/^\d+[a-z]?\s+/.test(l) && !l.includes('Kč')) return false
+      // Skip weight/volume only lines
+      if (/^\d[\d,/]*\s*(g|l|kg|ml)\s*$/.test(l)) return false
+      return true
+    })
+    .slice(0, 16)
 }
 
 // Puglia — WordPress, full week Mon–Fri; find today's section by Czech day name
@@ -125,7 +136,7 @@ function extractPuglia(html) {
   return text.slice(start, end)
     .split('\n')
     .map(l => l.trim())
-    .filter(l => l.length > 5 && l.length < 220)
+    .filter(l => l.length > 2 && l.length < 220)
     .slice(0, 10)
 }
 
@@ -152,11 +163,12 @@ function extractIdylika(html) {
       if (/^(Pondelok|Utorok|Streda|Štvrtok|Piatok|Sobota|Nedeľa|pondelok|utorok|streda|štvrtok|piatok|sobota|nedeľa)\s+\d/.test(l)) return false
       // Skip section labels
       if (/^(Polievky|Polievka|Hlavné jedlá|Špeciálne menu|Špeciálne jedlá|Menu)$/.test(l)) return false
-      // Skip "Vypredané", "Celý týždeň$/.test(l)) return false
+      // Skip "Vypredané", "Celý týždeň"
+      if (/^Vypredané$|^Celý týždeň$/.test(l)) return false
       // Skip standalone numbers (item numbers)
       if (/^\d+$/.test(l)) return false
       // Skip allergen lines
-      if (/^Alergén\s+\d+$|^Alergény:\s*[\d,\s]+$/.test(l)) return false
+      if (/^Alergìn\s+\d+$|^Alergény:\s*[\d,\s]+$/.test(l)) return false
       // Skip weight-only lines like "0,25 l" or "120/80/200 g"
       if (/^\d[\d,]*\s+l$|^\d+\/[\d/]+\s*g$/.test(l)) return false
       return true
@@ -169,7 +181,7 @@ function extractUjakuba(html) {
   const text = htmlToLines(html)
   const menuStart = text.search(/Denné menu/)
   if (menuStart === -1) return null
-  const enders = ['OBJEDNAŤ ONLINE', 'Objednávaj online', 'Rozvoz jedla', '© 20']
+  const enders = ['OBJEDNAŤ ONLINE', 'Objednávaj online', 'Rovzoz jedla', '© 20']
   let menuEnd = menuStart + 3000
   for (const e of enders) {
     const pos = text.indexOf(e, menuStart + 100)
@@ -199,6 +211,32 @@ function extractUjakuba(html) {
   return result.length > 0 ? result.slice(0, 12) : null
 }
 
+// La Vie Bel — Restaumatic platform; daily menu by Slovak day name
+// Section heading: "Obedové menu - Štvrtok"
+function extractRestaumatic(html) {
+  const text = htmlToLines(html)
+  const slovakDays = ['Nedeľa', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota']
+  const todayName = slovakDays[new Date().getDay()]
+  const marker = 'Obedové menu - ' + todayName
+  const start = text.indexOf(marker)
+  if (start === -1) return null
+  // End at the next "Obedové menu" section
+  const nextSection = text.indexOf('Obedové menu', start + marker.length + 10)
+  const end = nextSection > start ? nextSection : start + 2000
+  return text.slice(start, end)
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => {
+      if (l.length < 2 || l.length > 220) return false
+      // Skip allergen lines (digit + optional letter + space + uppercase), but keep prices with €
+      if (/^\d+[a-z]?\s+[A-ZÁČĎÉĚÍŇÓŘŠE�ÚŮÝŽ]/.test(l) && !l.includes('€')) return false
+      if (/^Alerg/.test(l)) return false
+      if (/^\d[\d,/]*\s*(g|l|kg|ml|ks)\s*$/.test(l)) return false
+      return true
+    })
+    .slice(0, 12)
+}
+
 async function fetchSite(url) {
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' },
@@ -209,20 +247,20 @@ async function fetchSite(url) {
 
 exports.handler = async function () {
   const scrapable = RESTAURANTS.filter(r =>
-    ['webnode', 'podparou', 'kolkovna', 'uholise', 'puglia', 'idylika', 'ujakuba'].includes(r.type)
+    ['webnode', 'podparou', 'kolkovna', 'uholise', 'puglia', 'ujakuba', 'restaumatic'].includes(r.type)
   )
 
   const scraped = await Promise.allSettled(
     scrapable.map(async (r) => {
       const html = await fetchSite(r.url)
       let menu = null
-      if (r.type === 'webnode')   menu = extractWebnode(html)
-      if (r.type === 'podparou')  menu = extractPodParou(html)
-      if (r.type === 'kolkovna')  menu = extractKolkovna(html)
-      if (r.type === 'uholise')   menu = extractUholise(html)
-      if (r.type === 'puglia')    menu = extractPuglia(html)
-      if (r.type === 'idylika')   menu = extractIdylika(html)
-      if (r.type === 'ujakuba')   menu = extractUjakuba(html)
+      if (r.type === 'webnode')      menu = extractWebnode(html)
+      if (r.type === 'podparou')     menu = extractPodParou(html)
+      if (r.type === 'kolkovna')     menu = extractKolkovna(html)
+      if (r.type === 'uholise')      menu = extractUholise(html)
+      if (r.type === 'puglia')       menu = extractPuglia(html)
+      if (r.type === 'ujakuba')      menu = extractUjakuba(html)
+      if (r.type === 'restaumatic')  menu = extractRestaumatic(html)
       return { id: r.id, menu }
     })
   )
