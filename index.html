@@ -41,7 +41,7 @@
     header {
       background: #fff;
       border-bottom: 1px solid #e5e5ea;
-      padding: 14px 16px 0;
+      padding: 14px 16px;
       position: sticky;
       top: 0;
       z-index: 10;
@@ -52,7 +52,6 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      padding-bottom: 10px;
     }
 
     .header-center { text-align: center; }
@@ -84,35 +83,53 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* City tabs */
-    .city-tabs {
+    /* Bottom nav — iOS tab bar style */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid #e5e5ea;
       display: flex;
-      border-top: 1px solid #f2f2f7;
+      z-index: 10;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    .city-tab {
+    .bottom-tab {
       flex: 1;
-      padding: 10px 0;
-      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 0 10px;
+      min-height: 49px;
+      font-size: 11px;
       font-weight: 500;
       color: #8e8e93;
       background: none;
       border: none;
-      border-bottom: 2px solid transparent;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      transition: color 0.15s, border-color 0.15s;
+      transition: color 0.15s;
     }
 
-    .city-tab.active {
+    .bottom-tab.active {
       color: #007aff;
-      border-bottom-color: #007aff;
+    }
+
+    .bottom-tab-icon {
+      font-size: 22px;
+      line-height: 1;
     }
 
     main {
       max-width: 600px;
       margin: 0 auto;
-      padding: 12px 12px 32px;
+      padding: 12px 12px calc(68px + env(safe-area-inset-bottom, 0px));
     }
 
     .tier-label {
@@ -319,15 +336,20 @@
     </div>
     <button class="refresh-btn" onclick="loadMenus()" title="Aktualizovat">↻</button>
   </div>
-  <div class="city-tabs">
-    <button class="city-tab active" id="tab-praha7" onclick="switchCity('praha7')">Praha 7</button>
-    <button class="city-tab" id="tab-martin" onclick="switchCity('martin')">Martin</button>
-  </div>
 </header>
 
 <main id="main">
   <div class="loading"><div class="spinner"></div><br>Načítám menu…</div>
 </main>
+
+<nav class="bottom-nav">
+  <button class="bottom-tab active" id="tab-praha7" onclick="switchCity('praha7')">
+    <span class="bottom-tab-icon">🏙</span>Praha 7
+  </button>
+  <button class="bottom-tab" id="tab-martin" onclick="switchCity('martin')">
+    <span class="bottom-tab-icon">🏔</span>Martin
+  </button>
+</nav>
 
 <script>
   const DAYS   = ['Neděle','Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota']
